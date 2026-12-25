@@ -1,10 +1,12 @@
-// 資料載入：localStorage → /api/bingo → 直連台灣彩券（純靜態部署時的備援）
+// 資料載入：localStorage → /api/bingo（僅 server.js）→ 直連台灣彩券
 import { isFresh } from './schedule.js';
 import { parseDraws } from './stats.js';
 
 const PREFIX = 'bingo:v2:';
 const KEEP_DAYS = 14;
 const UPSTREAM = 'https://api.taiwanlottery.com/TLCAPIWeB/Lottery/BingoResult';
+// 正式站是 Cloudflare Pages 純靜態部署，沒有 /api/bingo
+const IS_STATIC_HOST = /(^|\.)(sportify\.tw|pages\.dev)$/.test(location.hostname);
 
 function readCache(dateStr) {
   try {
@@ -40,10 +42,9 @@ export async function loadDraws(dateStr, { force = false } = {}) {
   if (!force && cached && isFresh({ dateStr, fetchedAt: cached.fetchedAt, count: cached.draws.length })) {
     return { ...cached, stale: false };
   }
-  for (const url of [
-    `api/bingo?openDate=${dateStr}`,
-    `${UPSTREAM}?openDate=${dateStr}&pageNum=1&pageSize=500`,
-  ]) {
+  const urls = [`${UPSTREAM}?openDate=${dateStr}&pageNum=1&pageSize=500`];
+  if (!IS_STATIC_HOST) urls.unshift(`api/bingo?openDate=${dateStr}`);
+  for (const url of urls) {
     try {
       const { json, fetchedAt } = await fetchJson(url);
       const entry = { draws: parseDraws(json), fetchedAt };
