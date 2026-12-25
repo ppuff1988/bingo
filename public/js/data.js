@@ -1,5 +1,6 @@
 // 資料載入：localStorage → /api/bingo（僅 server.js）→ 直連台灣彩券
 import { isFresh } from './schedule.js';
+import { parseBonusPrizes } from './play.js';
 import { parseDraws } from './stats.js';
 
 const PREFIX = 'bingo:v2:';
@@ -36,7 +37,7 @@ async function fetchJson(url) {
   return { json: await res.json(), fetchedAt: Number(res.headers.get('X-Fetched-At')) || Date.now() };
 }
 
-/** @returns {Promise<{draws: object[], fetchedAt: number, stale: boolean}>} */
+/** @returns {Promise<{draws: object[], bonusPrizes: object|null, fetchedAt: number, stale: boolean}>} */
 export async function loadDraws(dateStr, { force = false } = {}) {
   const cached = readCache(dateStr);
   if (!force && cached && isFresh({ dateStr, fetchedAt: cached.fetchedAt, count: cached.draws.length })) {
@@ -47,7 +48,7 @@ export async function loadDraws(dateStr, { force = false } = {}) {
   for (const url of urls) {
     try {
       const { json, fetchedAt } = await fetchJson(url);
-      const entry = { draws: parseDraws(json), fetchedAt };
+      const entry = { draws: parseDraws(json), bonusPrizes: parseBonusPrizes(json), fetchedAt };
       if (entry.draws.length > 0) writeCache(dateStr, entry);
       return { ...entry, stale: false };
     } catch (err) {

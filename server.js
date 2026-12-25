@@ -20,7 +20,7 @@ const MIME = {
   '.webmanifest': 'application/manifest+json; charset=utf-8',
 };
 
-/** 只保留前端會用到的欄位（單日約 370 KB → 60 KB），結構與上游一致 */
+/** 只保留前端會用到的欄位（單日約 370 KB → 60 KB），結構與上游一致。獎金表整天相同，只留第一筆 */
 function slim(json) {
   const list = json?.content?.bingoQueryResult;
   if (json?.rtCode !== 0 || !Array.isArray(list)) throw new Error('上游回應格式異常');
@@ -28,7 +28,9 @@ function slim(json) {
     rtCode: 0,
     content: {
       totalSize: list.length,
-      bingoQueryResult: list.map(({ drawTerm, bigShowOrder, bullEyeTop }) => ({ drawTerm, bigShowOrder, bullEyeTop })),
+      bingoQueryResult: list.map(({ drawTerm, bigShowOrder, bullEyeTop, starDetails }, i) => ({
+        drawTerm, bigShowOrder, bullEyeTop, ...(i === 0 && { starDetails }),
+      })),
     },
   };
 }

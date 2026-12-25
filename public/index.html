@@ -102,6 +102,7 @@
                 <p id="scopeNote" class="note"></p>
                 <nav class="jump" aria-label="頁內導覽">
                     <a href="#play">選號對獎</a>
+                    <a href="#playCard">玩法試算</a>
                     <a href="#pickCard">參考選號</a>
                     <a href="#rankCard">冷熱排行</a>
                     <a href="#matrixCard">開獎分佈</a>
@@ -150,6 +151,54 @@
                     </div>
                 </section>
             </div>
+
+            <section class="card" id="playCard" aria-labelledby="playTitle">
+                <div class="card-head">
+                    <h2 id="playTitle">玩法試算與產號</h2>
+                    <fieldset class="segmented" id="prizeMode">
+                        <legend class="sr-only">獎金</legend>
+                        <label><input type="radio" name="prizeMode" value="regular" checked><span>一般獎金</span></label>
+                        <label><input type="radio" name="prizeMode" value="bonus"><span>加碼獎金</span></label>
+                    </fieldset>
+                </div>
+                <p class="note" id="prizeNote"></p>
+                <div class="play-grid">
+                    <div>
+                        <h3>熱門玩法比較 <small>每種都是 1,000 元</small></h3>
+                        <table class="odds">
+                            <thead><tr><th scope="col">玩法</th><th scope="col">至少中一次</th><th scope="col">拿回本金以上</th><th scope="col">平均回收</th></tr></thead>
+                            <tbody id="presets"></tbody>
+                        </table>
+                        <p class="note">點玩法可直接套用；粗體為該欄最高。平均回收 60% 表示長期每花 100 元平均拿回 60 元。</p>
+                    </div>
+                    <form id="playForm">
+                        <h3>自己設定</h3>
+                        <div class="play-fields">
+                            <label>星數<select id="playStar"></select></label>
+                            <label>倍數<input id="playMultiplier" type="number" inputmode="numeric" min="1" max="50" required></label>
+                            <label>期數<select id="playPeriods"></select></label>
+                            <label>組數<select id="playGroups"></select></label>
+                            <label class="wide">號碼依據<select id="playBasis">
+                                <option value="hot">近 50 期最常開出</option>
+                                <option value="gap">最久未開出</option>
+                                <option value="mine">我的號碼優先，不足補熱號</option>
+                            </select></label>
+                        </div>
+                        <p id="playCost" class="play-cost"></p>
+                        <dl id="playOdds" class="play-odds"></dl>
+                        <button type="submit" class="btn">產生號碼</button>
+                    </form>
+                </div>
+                <div id="playResult" hidden>
+                    <div class="card-head">
+                        <h3 id="playResultTitle"></h3>
+                        <button type="button" class="btn btn-quiet" id="copyPlay">複製號碼</button>
+                    </div>
+                    <ol id="playGroupsList" class="play-groups"></ol>
+                    <p class="note" id="playBasisNote"></p>
+                </div>
+                <p class="note">每個號碼的開出機率都相同，換號碼不會提高機率；多組時各組號碼不重複，「至少中一次」的機率才會最高，產號就是這樣排。獎金未扣稅，倍數與期數上限以投注站為準。</p>
+            </section>
 
             <section class="card" id="pickCard" aria-labelledby="pickTitle">
                 <h2 id="pickTitle">參考選號</h2>

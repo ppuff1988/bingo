@@ -58,7 +58,7 @@ test('歷史日期只查一次上游，並行請求合併，且移除多餘欄�
   const c = await setup(t);
   const res = await Promise.all([1, 2, 3].map(() => c.get('/api/bingo?openDate=2026-12-25')));
   assert.equal(c.calls, 1);
-  assert.equal((await res[0].json()).content.bingoQueryResult[0].starDetails, undefined);
+  assert.equal((await res[0].json()).content.bingoQueryResult[1].starDetails, undefined);
   c.time += 90 * 86400_000;
   assert.equal((await c.get('/api/bingo?openDate=2026-12-25')).headers.get('x-cache'), 'HIT');
   assert.equal(c.calls, 1);

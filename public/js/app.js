@@ -1,5 +1,6 @@
 import { drawTimeLabel, expectedDraws, nextDrawAt, shiftDate, twDate, twMidnight } from './schedule.js';
 import { loadDraws } from './data.js';
+import { BONUS_PRIZES, REGULAR_PRIZES, calcOdds, generateGroups, maxGroups } from './play.js';
 import {
   EXPECTED_PROB, TOTAL_NUMBERS, calcCompanions, calcFrequency, calcGaps, checkNumbers,
   parseNumberInput, rankByFrequency, suggestGroups, suggestNumbers,
@@ -74,6 +75,7 @@ async function show(date, { force = false } = {}) {
     if (id !== requestId) return;
     state.shownDate = shownDate;
     state.draws = result.draws;
+    setBonusPrizes(result.bonusPrizes ?? null);
     const updated = new Date(result.fetchedAt).toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false });
     $('status').textContent = result.stale
       ? `連線失敗，顯示 ${updated} 取得的 ${shownDate} 資料，可能不是最新。`
@@ -372,6 +374,157 @@ function renderCheck() {
     el('span', { className: 'group-balls' }, ...r.hits.map((n) => ball(n, 'sel'))))));
 }
 
+// ── 玩法試算與產號 ───────────────────────────────────────────
+
+const PLAY_KEY = 'bingo:play';
+const PRESETS = [
+  ['三星四倍十期', { star: 3, multiplier: 4, periods: 10, groups: 1 }],
+  ['三星四倍一期十組', { star: 3, multiplier: 4, periods: 1, groups: 10 }],
+  ['二星四倍十期', { star: 2, multiplier: 4, periods: 10, groups: 1 }],
+  ['四星四倍十期', { star: 4, multiplier: 4, periods: 10, groups: 1 }],
+  ['六星四倍十期', { star: 6, multiplier: 4, periods: 10, groups: 1 }],
+];
+const STAR_NAMES = '一二三四五六七八九十';
+const PLAY_FIELDS = { star: 'playStar', multiplier: 'playMultiplier', periods: 'playPeriods', groups: 'playGroups' };
+let bonusPrizes = null; // 目前資料日期實際採用的加碼獎金
+let prizeModeTouched = false;
+let generated = [];
+
+const bonusMode = () => document.querySelector('#prizeMode input:checked').value === 'bonus';
+const activePrizes = () => (bonusMode() ? bonusPrizes ?? BONUS_PRIZES : REGULAR_PRIZES);
+
+function setBonusPrizes(prizes) {
+  bonusPrizes = prizes;
+  // 沒有手動選過，就跟著當日實際獎金
+  if (!prizeModeTouched) document.querySelector(`#prizeMode input[value=${prizes ? 'bonus' : 'regular'}]`).checked = true;
+  renderPlay();
+}
+
+/** 讀取設定；倍數空白或超出範圍時回傳 null */
+function readPlay() {
+  const play = Object.fromEntries(Object.entries(PLAY_FIELDS).map(([key, id]) => [key, Number($(id).value)]));
+  return $('playMultiplier').validity.valid && Number.isInteger(play.multiplier) ? play : null;
+}
+
+function writePlay(play) {
+  $('playStar').value = play.star;
+  fillGroupOptions();
+  for (const [key, id] of Object.entries(PLAY_FIELDS)) $(id).value = play[key];
+}
+
+function fillGroupOptions() {
+  const max = maxGroups(Number($('playStar').value));
+  const current = Number($('playGroups').value) || 1;
+  $('playGroups').replaceChildren(...Array.from({ length: max }, (_, i) => el('option', { value: i + 1 }, `${i + 1} 組`)));
+  $('playGroups').value = Math.min(current, max);
+}
+
+function renderPlay() {
+  const prizes = activePrizes();
+  if (!bonusMode()) $('prizeNote').textContent = bonusPrizes ? `注意：${state.shownDate} 有加碼，實際獎金較高。` : '目前沒有加碼，以一般獎金計算。';
+  else if (bonusPrizes) $('prizeNote').textContent = `${state.shownDate} 有加碼，以當日實際獎金計算。`;
+  else $('prizeNote').textContent = '目前沒有加碼。以 2026 元宵加碼的獎金試算（1–6 星），下次加碼內容以台灣彩券公告為準。';
+
+  const play = readPlay();
+  const rows = PRESETS.map(([name, preset]) => ({ name, preset, odds: calcOdds(preset, prizes) }));
+  const columns = ['anyWin', 'breakEven', 'returnRate'];
+  const best = columns.map((key) => Math.max(...rows.map((r) => r.odds[key])));
+  $('presets').replaceChildren(...rows.map(({ name, preset, odds }) => {
+    const btn = el('button', { type: 'button' }, name);
+    btn.dataset.preset = name;
+    btn.setAttribute('aria-pressed', String(play !== null && Object.keys(preset).every((k) => preset[k] === play[k])));
+    return el('tr', {}, el('th', { scope: 'row' }, btn),
+      ...columns.map((key, i) => el('td', {}, best[i] - odds[key] < 1e-9 ? el('strong', {}, pct(odds[key])) : pct(odds[key]))));
+  }));
+
+  if (!play) {
+    $('playCost').textContent = '倍數請填 1–50 的整數。';
+    $('playOdds').replaceChildren();
+    return;
+  }
+  const odds = calcOdds(play, prizes);
+  $('playCost').replaceChildren(`${playName(play)}，共 `, el('strong', {}, `${odds.cost.toLocaleString()} 元`));
+  const top = prizes[play.star][play.star] * play.multiplier;
+  const stats = [
+    ['至少中一次', pct(odds.anyWin)],
+    [`至少一組 ${play.star} 個全中`, odds.jackpot >= 0.001 ? pct(odds.jackpot) : `約 ${Math.round(1 / odds.jackpot).toLocaleString()} 分之 1`],
+    ['拿回本金以上', pct(odds.breakEven)],
+    ['平均拿回', `${Math.round(odds.expected).toLocaleString()} 元`],
+    ['單組全中獎金', `${top.toLocaleString()} 元`],
+  ];
+  $('playOdds').replaceChildren(...stats.map(([k, v]) => el('div', {}, el('dt', {}, k), el('dd', {}, v))));
+}
+
+function playName({ star, multiplier, periods, groups }) {
+  return `${STAR_NAMES[star - 1]}星 ${multiplier} 倍 ${periods} 期 ${groups} 組`;
+}
+
+function onPlayChange() {
+  fillGroupOptions();
+  renderPlay();
+  $('playResult').hidden = true; // 設定已變更，避免顯示不相符的舊號碼
+  try {
+    const play = readPlay();
+    if (play) localStorage.setItem(PLAY_KEY, JSON.stringify(play));
+  } catch { /* 無法儲存時僅保留在本次瀏覽 */ }
+}
+
+function generatePlay() {
+  const play = readPlay();
+  if (!play || state.draws.length === 0) return;
+  const basis = $('playBasis').value;
+  generated = generateGroups(play, basis, state.draws, state.selected);
+  $('playResultTitle').textContent = playName(play);
+  $('playGroupsList').replaceChildren(...generated.map((numbers, i) => {
+    const btn = el('button', { type: 'button', className: 'btn btn-quiet' }, '看對獎');
+    btn.setAttribute('aria-label', `第 ${i + 1} 組看過去對獎結果`);
+    btn.addEventListener('click', () => {
+      select(numbers);
+      document.querySelector('.mine').scrollIntoView();
+    });
+    return el('li', {}, el('span', { className: 'note' }, `第 ${i + 1} 組`),
+      el('span', { className: 'group-balls' }, ...numbers.map((n) => ball(n))), btn);
+  }));
+  $('playBasisNote').textContent = `依 ${state.shownDate} 到第 ${state.draws[0].term} 期的資料，「${$('playBasis').selectedOptions[0].text}」排序產生。同樣的資料和設定會得到同樣的號碼。`;
+  $('copyPlay').textContent = '複製號碼';
+  $('playResult').hidden = false;
+}
+
+function initPlay() {
+  const options = (n, label) => Array.from({ length: n }, (_, i) => el('option', { value: i + 1 }, label(i + 1)));
+  $('playStar').append(...options(10, (n) => `${n} 星`));
+  $('playPeriods').append(...options(12, (n) => `${n} 期`));
+  let play = PRESETS[0][1];
+  try {
+    const saved = JSON.parse(localStorage.getItem(PLAY_KEY));
+    const ok = (v, max) => Number.isInteger(v) && v >= 1 && v <= max;
+    if (saved && ok(saved.star, 10) && ok(saved.multiplier, 50) && ok(saved.periods, 12) && ok(saved.groups, maxGroups(saved.star))) play = saved;
+  } catch { /* 沒有可用的設定就用預設玩法 */ }
+  writePlay(play);
+  renderPlay();
+
+  $('prizeMode').addEventListener('change', () => { prizeModeTouched = true; renderPlay(); });
+  $('playForm').addEventListener('input', onPlayChange);
+  $('playForm').addEventListener('submit', (e) => { e.preventDefault(); generatePlay(); });
+  $('presets').addEventListener('click', (e) => {
+    const name = e.target.closest('button')?.dataset.preset;
+    if (!name) return;
+    writePlay(PRESETS.find((p) => p[0] === name)[1]);
+    onPlayChange();
+    generatePlay();
+    $('presets').querySelector(`[data-preset="${name}"]`).focus({ preventScroll: true });
+  });
+  $('copyPlay').addEventListener('click', async () => {
+    const text = [$('playResultTitle').textContent, ...generated.map((g, i) => `${i + 1}. ${g.map(pad).join(' ')}`)].join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      $('copyPlay').textContent = '已複製';
+    } catch {
+      $('copyPlay').textContent = '無法複製，請手動選取';
+    }
+  });
+}
+
 // ── 事件 ─────────────────────────────────────────────────────
 
 $('prevDay').addEventListener('click', () => show(shiftDate(state.date, -1)));
@@ -444,5 +597,6 @@ document.addEventListener('visibilitychange', () => {
 });
 
 buildBoard();
+initPlay();
 setInterval(tickCountdown, 1000);
 show(state.date);
