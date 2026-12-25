@@ -26,6 +26,12 @@ npm test       # 執行測試
 | `PORT` | `8081` | 監聽埠號 |
 | `HOST` | `0.0.0.0` | 監聽位址 |
 
+## 正式站：Cloudflare Pages
+
+<https://bingo.sportify.tw> 是純靜態部署，發布目錄為 `public/`，不需要建置指令。
+沒有 `server.js`，開獎資料由訪客的瀏覽器直接向台灣彩券公開 API 讀取。
+`public/_headers` 與 `public/404.html` 由 Pages 使用。
+
 ## 功能
 
 | 功能 | 說明 |
