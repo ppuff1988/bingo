@@ -1,0 +1,16 @@
+services:
+  bingo:
+    build: .
+    image: bingo-analyzer
+    init: true
+    restart: unless-stopped
+    ports:
+      - "${BINGO_PORT:-8081}:8081"
+    volumes:
+      - bingo-cache:/app/cache
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  bingo-cache:

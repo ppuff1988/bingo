@@ -1,0 +1,197 @@
+﻿<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- ===== SEO ===== -->
+    <title>拼狗拼狗 | 賓果賓果 Bingo Bingo 即時開獎統計分析</title>
+    <meta name="description" content="拼狗拼狗—賓果賓果（Bingo Bingo）開獎統計分析工具，提供台灣彩券即時開獎資料、號碼頻率熱力圖、熱號冷號排行、久未開出號碼、連帶號碼與參考選號，每 5 分鐘自動更新。">
+    <meta name="keywords" content="拼狗拼狗,賓果賓果,Bingo Bingo,台灣彩券,開獎號碼,熱號,冷號,號碼分析,開獎統計,彩券分析">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="PinGou Analyzer">
+    <link rel="canonical" href="https://bingo.sportify.tw/">
+
+    <!-- ===== Favicon & Manifest ===== -->
+    <link rel="icon" type="image/png" sizes="64x64" href="icons/icon-64.png">
+    <link rel="apple-touch-icon" href="icons/icon-180.png">
+    <link rel="manifest" href="site.webmanifest">
+    <meta name="theme-color" content="#182642">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="拼狗拼狗">
+
+    <!-- ===== Open Graph ===== -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://bingo.sportify.tw/">
+    <meta property="og:image" content="https://bingo.sportify.tw/favicon.png">
+    <meta property="og:image:width" content="512">
+    <meta property="og:image:height" content="512">
+    <meta property="og:title" content="拼狗拼狗 | 賓果賓果 Bingo Bingo 即時開獎統計">
+    <meta property="og:description" content="拼狗拼狗—賓果賓果即時開獎統計：號碼頻率熱力圖、熱號冷號排行、久未開出號碼、連帶號碼分析，每 5 分鐘自動更新。">
+    <meta property="og:locale" content="zh_TW">
+    <meta property="og:site_name" content="拼狗拼狗">
+
+    <!-- ===== Twitter Card ===== -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:image" content="https://bingo.sportify.tw/favicon.png">
+    <meta name="twitter:title" content="拼狗拼狗 | 賓果賓果 Bingo Bingo 即時開獎統計">
+    <meta name="twitter:description" content="拼狗拼狗—賓果賓果即時開獎統計：號碼頻率熱力圖、熱號冷號排行、久未開出號碼、連帶號碼分析，每 5 分鐘自動更新。">
+
+    <!-- ===== Google Tag Manager ===== -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-5884CLNV');</script>
+
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="js/app.js"></script>
+</head>
+<body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5884CLNV"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a href="./" class="brand">
+                <img src="icons/icon-128.png" alt="" width="52" height="52">
+                <h1>拼狗拼狗 <span>賓果賓果開獎統計</span></h1>
+            </a>
+            <div class="date-nav" role="group" aria-label="開獎日期">
+                <button type="button" id="prevDay" aria-label="前一天">‹</button>
+                <input type="date" id="datePicker" aria-label="選擇日期">
+                <button type="button" id="nextDay" aria-label="後一天">›</button>
+                <button type="button" id="goToday">今天</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <div class="status-row">
+            <p id="status" role="status">載入中…</p>
+            <button type="button" class="btn btn-quiet" id="refresh">重新整理</button>
+        </div>
+
+        <div id="empty" class="card empty" hidden>
+            <h2 id="emptyTitle">這一天沒有開獎資料</h2>
+            <p>可以改選其他日期，或稍後重新整理。</p>
+        </div>
+
+        <div id="content" hidden>
+            <section class="latest" aria-labelledby="latestTitle">
+                <div class="latest-head">
+                    <h2 id="latestTitle"></h2>
+                    <p id="countdown" class="countdown"></p>
+                </div>
+                <ol class="balls" id="latestBalls"></ol>
+                <p class="note">金框為超級獎號</p>
+            </section>
+
+            <div class="scope">
+                <fieldset class="segmented" id="period">
+                    <legend>統計範圍</legend>
+                    <label><input type="radio" name="period" value="10"><span>10 期</span></label>
+                    <label><input type="radio" name="period" value="30"><span>30 期</span></label>
+                    <label><input type="radio" name="period" value="50" checked><span>50 期</span></label>
+                    <label><input type="radio" name="period" value="100"><span>100 期</span></label>
+                    <label><input type="radio" name="period" value="all"><span>全天</span></label>
+                </fieldset>
+                <p id="scopeNote" class="note"></p>
+                <nav class="jump" aria-label="頁內導覽">
+                    <a href="#play">選號對獎</a>
+                    <a href="#pickCard">參考選號</a>
+                    <a href="#rankCard">冷熱排行</a>
+                    <a href="#matrixCard">開獎分佈</a>
+                </nav>
+            </div>
+
+            <div class="board-layout" id="play">
+                <section class="card" aria-labelledby="boardTitle">
+                    <div class="card-head">
+                        <h2 id="boardTitle">號碼盤</h2>
+                        <div class="legend"><span id="legendMin"></span><i aria-hidden="true"></i><span id="legendMax"></span></div>
+                    </div>
+                    <div class="board" id="board" role="group" aria-label="1 到 80 號，點選加入我的號碼"></div>
+                    <p class="readout" id="boardReadout"></p>
+                </section>
+
+                <section class="card mine" aria-labelledby="mineTitle">
+                    <div class="card-head">
+                        <h2 id="mineTitle">我的號碼</h2>
+                        <button type="button" class="btn btn-quiet" id="clearMine">清除</button>
+                    </div>
+                    <form id="numberForm" class="number-form">
+                        <label for="numberInput">輸入號碼，或直接點號碼盤（最多 20 個）</label>
+                        <div>
+                            <input id="numberInput" type="text" inputmode="text" autocomplete="off" placeholder="5 12 23 34">
+                            <button type="submit" class="btn">套用</button>
+                        </div>
+                        <p id="formError" class="form-error" role="alert"></p>
+                    </form>
+                    <fieldset class="segmented" id="mineView">
+                        <legend class="sr-only">顯示內容</legend>
+                        <label><input type="radio" name="mineView" value="check" checked><span>對獎</span></label>
+                        <label><input type="radio" name="mineView" value="companion"><span>連帶號碼</span></label>
+                    </fieldset>
+                    <div id="checkView" class="mine-view">
+                        <div class="check-range">
+                            <label>從 <select id="checkFrom"></select></label>
+                            <label>到 <select id="checkTo"></select></label>
+                        </div>
+                        <p id="checkSummary" class="check-summary" aria-live="polite"></p>
+                        <div class="check-scroll"><ul id="checkList" class="check-list"></ul></div>
+                    </div>
+                    <div id="companionView" class="mine-view" hidden>
+                        <p id="companionNote" class="note"></p>
+                        <ol id="companions" class="bars bars-hot"></ol>
+                    </div>
+                </section>
+            </div>
+
+            <section class="card" id="pickCard" aria-labelledby="pickTitle">
+                <h2 id="pickTitle">參考選號</h2>
+                <p class="note">依近 25、50 期次數與間隔期數整理，不受上方統計範圍影響。每期開獎互相獨立，過去的次數不會改變下一期機率。</p>
+                <div class="pick-grid">
+                    <div>
+                        <h3>20 個候選號碼</h3>
+                        <dl id="picks" class="picks"></dl>
+                    </div>
+                    <div>
+                        <h3>5 組三星組合</h3>
+                        <ul id="groups" class="groups"></ul>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card" id="rankCard" aria-labelledby="rankTitle">
+                <h2 id="rankTitle">冷熱排行</h2>
+                <div class="rank-grid">
+                    <div><h3>最常開出</h3><ol id="hotRank" class="bars bars-hot"></ol></div>
+                    <div><h3>最少開出</h3><ol id="coldRank" class="bars bars-cold"></ol></div>
+                    <div><h3>最久未開出</h3><ol id="gapRank" class="bars bars-gap"></ol></div>
+                </div>
+                <p class="note" id="rankNote"></p>
+            </section>
+
+            <section class="card" id="matrixCard" aria-labelledby="matrixTitle">
+                <div class="card-head">
+                    <h2 id="matrixTitle">開獎分佈</h2>
+                    <button type="button" class="btn btn-quiet" id="fullscreen">全螢幕</button>
+                </div>
+                <p class="readout" id="matrixReadout"></p>
+                <div class="matrix-scroll" tabindex="0" role="region" aria-labelledby="matrixTitle">
+                    <table id="matrix"></table>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="wrap site-footer">
+        <p>本工具僅供娛樂參考。彩券每期為獨立隨機事件，歷史統計<strong>無法提高中獎機率</strong>。開獎結果以台灣彩券公告為準，請理性投注。</p>
+    </footer>
+</body>
+</html>

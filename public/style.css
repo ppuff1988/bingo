@@ -1,0 +1,242 @@
+/* 配色取自 logo：深藍帽、紅藍帽帶、柴犬橘、金框眼鏡 */
+:root {
+    color-scheme: light dark;
+    --navy: #182642;
+    --band-red: #c93a2e;
+    --band-blue: #2f74b8;
+    --gold: #d9a441;
+
+    --page: light-dark(#eef1f6, #0e1626);
+    --card: light-dark(#ffffff, #172238);
+    --line: light-dark(#d5dbe6, #2c3a55);
+    --ink: light-dark(#182642, #e9edf5);
+    --ink-2: light-dark(#53617c, #a5b1c8);
+    --ball: light-dark(#ffffff, #22304c);
+    --sel: light-dark(#1f64a8, #6cb0f0);
+    --on-sel: light-dark(#ffffff, #0e1626);
+    --hot: light-dark(#d9772a, #ec9345);
+    --cold: light-dark(#4a86bd, #5f9fd8);
+    --gap: light-dark(#7c879c, #8894ad);
+    --heat-lo: light-dark(#fdf1e2, #24314c);
+    --heat-mid: light-dark(#eda15c, #a56d39);
+    --heat-hi: light-dark(#873302, #ffbe78);
+    --error: light-dark(#b3261e, #ff9c92);
+
+    --radius: 10px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+[hidden] { display: none !important; }
+
+body {
+    background: var(--page);
+    color: var(--ink);
+    font: 16px/1.6 system-ui, "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
+}
+body.no-scroll { overflow: hidden; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .45; }
+:focus-visible { outline: 3px solid var(--sel); outline-offset: 2px; }
+ol, ul { list-style: none; padding: 0; }
+h2 { font-size: 1.2rem; line-height: 1.35; }
+h3 { font-size: 1rem; line-height: 1.4; }
+small { font-size: .8125rem; color: var(--ink-2); }
+
+.wrap { width: min(1200px, 100% - 2rem); margin-inline: auto; }
+.note { font-size: .875rem; color: var(--ink-2); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ── 頁首：帽子與帽帶 ── */
+.site-header {
+    background: var(--navy);
+    color: #fff;
+    border-bottom: 5px solid var(--band-red);
+    box-shadow: inset 0 -5px 0 var(--band-blue);
+    padding-bottom: 5px;
+}
+.header-inner { display: flex; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; flex-wrap: wrap; padding-block: .75rem; }
+.brand { display: flex; align-items: center; gap: .75rem; color: inherit; text-decoration: none; }
+.brand h1 { font-size: 1.5rem; line-height: 1.2; }
+.brand h1 span { display: block; font-size: .875rem; font-weight: 400; color: #c3cde0; }
+.date-nav { display: flex; gap: .375rem; color-scheme: dark; }
+.date-nav > * { height: 2.5rem; border: 1px solid #4a5a7c; border-radius: 6px; background: #22335680; color: #fff; padding: 0 .75rem; }
+.date-nav button:not(:disabled):hover { background: #34486f; }
+.date-nav :focus-visible { outline-color: var(--gold); }
+
+/* ── 狀態列 ── */
+.status-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .75rem; }
+#status { font-size: .875rem; color: var(--ink-2); }
+#content { transition: opacity .15s; }
+.loading #content { opacity: .55; }
+
+.btn { min-height: 2.5rem; padding: 0 1rem; border: 1px solid transparent; border-radius: 6px; background: var(--sel); color: var(--on-sel); font-weight: 600; white-space: nowrap; }
+.btn-quiet { min-height: 2.25rem; padding: 0 .75rem; border-color: var(--line); background: var(--card); color: var(--ink); font-weight: 400; font-size: .875rem; }
+.btn-quiet:hover { border-color: var(--ink-2); }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1.25rem; min-width: 0; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.25rem; margin-bottom: .75rem; }
+.empty { text-align: center; padding: 4rem 1rem; }
+
+/* ── 號碼球 ── */
+.ball {
+    display: inline-grid; place-items: center; flex: none;
+    width: 2rem; height: 2rem; border-radius: 50%;
+    border: 1.5px solid var(--line); background: var(--ball);
+    font-size: .875rem; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.ball.super { border: 4px solid var(--gold); }
+.ball.sel { background: var(--sel); color: var(--on-sel); }
+.ball.sel:not(.super) { border-color: var(--sel); }
+
+/* ── 最新一期 ── */
+.latest { padding-block: .5rem 1.5rem; }
+.latest-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .25rem 1.5rem; margin-bottom: 1rem; }
+.latest h2 { font-size: 1.375rem; }
+.latest h2 span { margin-right: .25em; }
+.countdown strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.balls { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: .5rem; margin-bottom: .5rem; }
+.balls .ball { width: 100%; height: auto; aspect-ratio: 1; font-size: 1.25rem; }
+
+/* ── 統計範圍 ── */
+.scope { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: .5rem 1rem; flex-wrap: wrap; background: var(--page); padding-block: .625rem; border-block: 1px solid var(--line); margin-bottom: 1.25rem; }
+.segmented { display: flex; align-items: center; border: 0; padding: 0; min-width: 0; }
+.segmented legend { float: left; margin-right: .75rem; font-weight: 600; }
+.segmented label { position: relative; }
+.segmented input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.segmented span { display: block; padding: .375rem .875rem; border: 1px solid var(--line); background: var(--card); margin-left: -1px; white-space: nowrap; }
+.segmented label:first-of-type span { border-radius: 6px 0 0 6px; margin-left: 0; }
+.segmented label:last-of-type span { border-radius: 0 6px 6px 0; }
+.segmented input:checked + span { background: var(--sel); border-color: var(--sel); color: var(--on-sel); font-weight: 600; }
+.segmented input:focus-visible + span { outline: 3px solid var(--sel); outline-offset: 2px; }
+
+.jump { display: flex; gap: .25rem 1rem; margin-left: auto; font-size: .875rem; }
+.jump a { color: var(--sel); white-space: nowrap; text-underline-offset: 3px; }
+[id="play"], .card { scroll-margin-top: 5rem; }
+
+/* ── 號碼盤 ── */
+.board-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 1.25rem; }
+.board { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+.board button {
+    display: grid; place-content: center; justify-items: center;
+    min-height: 3.375rem; padding: 0; border: 0; border-radius: 6px;
+    --r: 0%;
+    background: color-mix(in oklab, var(--heat-hi) max(0%, 2 * var(--r) - 100%), color-mix(in oklab, var(--heat-mid) min(100%, 2 * var(--r)), var(--heat-lo)));
+    color: light-dark(#182642, #fff);
+}
+.board button b { font-size: 1.125rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.board button small { font-size: .75rem; line-height: 1.2; color: inherit; font-variant-numeric: tabular-nums; }
+.board button[data-tone="mid"] { color: light-dark(#101a30, #060a12); }
+.board button[data-tone="high"] { color: light-dark(#fff, #060a12); }
+.board button:hover { box-shadow: 0 0 0 2px var(--ink-2); }
+.board button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--card), 0 0 0 5px var(--sel); z-index: 1; }
+.legend { display: flex; align-items: center; gap: .5rem; font-size: .8125rem; color: var(--ink-2); }
+.legend i { width: 6rem; height: .625rem; border-radius: 3px; background: linear-gradient(to right in oklab, var(--heat-lo), var(--heat-mid), var(--heat-hi)); }
+.readout { font-size: .875rem; color: var(--ink-2); min-height: 1.6em; }
+.board + .readout { margin-top: .75rem; }
+
+/* ── 我的號碼 ── */
+.number-form label { font-size: .875rem; color: var(--ink-2); }
+.number-form div { display: flex; gap: .5rem; margin-top: .25rem; }
+.number-form input { flex: 1; min-width: 0; height: 2.5rem; padding: 0 .75rem; border: 1px solid var(--line); border-radius: 6px; background: var(--page); }
+.form-error { font-size: .875rem; color: var(--error); }
+.form-error:empty { display: none; }
+.mine { display: flex; flex-direction: column; }
+.mine .segmented { width: 100%; margin-block: 1rem .75rem; }
+.mine .segmented label { flex: 1; text-align: center; }
+.mine-view { flex: 1; display: flex; flex-direction: column; }
+#companionNote { margin-bottom: .75rem; }
+
+/* ── 長條排行 ── */
+.bars { display: grid; gap: .375rem; }
+.bars li { display: grid; grid-template-columns: 2rem 1fr minmax(3.25rem, max-content); align-items: center; gap: .625rem; }
+.bar { height: .625rem; }
+.bar i { display: block; height: 100%; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--hot); }
+.bars-cold .bar i { background: var(--cold); }
+.bars-gap .bar i { background: var(--gap); }
+.value { font-size: .875rem; text-align: right; font-variant-numeric: tabular-nums; }
+.rank-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin-block: .75rem 1rem; }
+.rank-grid h3 { margin-bottom: .625rem; }
+
+/* ── 參考選號 ── */
+.pick-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2.5rem; margin-top: 1.25rem; }
+.picks { margin-top: .75rem; }
+.picks dt { font-weight: 600; }
+.picks dt small { font-weight: 400; margin-left: .5rem; }
+.picks dd { margin: .375rem 0 1.125rem; display: flex; flex-wrap: wrap; gap: .375rem; }
+.groups li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 1rem; padding-block: .625rem; border-top: 1px solid var(--line); }
+.groups li:first-child { border-top: 0; }
+.groups small { display: block; }
+.group-balls { display: flex; flex-wrap: wrap; gap: .375rem; }
+
+/* ── 開獎分佈 ── */
+.matrix-scroll { overflow: auto; max-height: 70vh; border: 1px solid var(--line); margin-top: .5rem; }
+#matrix { border-collapse: separate; border-spacing: 0; table-layout: fixed; width: 100%; min-width: 1120px; font-variant-numeric: tabular-nums; }
+#matrix th { background: var(--card); font-size: .6875rem; font-weight: 400; color: var(--ink-2); padding: 0; height: 1.375rem; }
+#matrix thead th { position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--line); }
+#matrix tr > th:first-child { position: sticky; left: 0; width: 3rem; z-index: 1; border-right: 1px solid var(--line); }
+#matrix thead tr > th:first-child { z-index: 3; }
+#matrix td { height: 1.125rem; padding: 0; font-size: 0; border: 1px solid var(--card); background-clip: padding-box; }
+#matrix tr > :nth-child(10n + 1):not(:first-child, :last-child) { border-right: 1px solid var(--line); }
+#matrix tbody tr:hover > * { background-color: var(--page); }
+#matrix tbody td.hit { background-color: var(--hot); border-radius: 3px; }
+#matrix tbody td.hit.sel { background-color: var(--sel); }
+#matrix thead th.sel { background: var(--sel); color: var(--on-sel); font-weight: 700; }
+#matrixCard.expanded { position: fixed; inset: 0; z-index: 50; margin: 0; border: 0; border-radius: 0; display: flex; flex-direction: column; padding: .75rem max(1rem, env(safe-area-inset-right)) .75rem max(1rem, env(safe-area-inset-left)); }
+#matrixCard.expanded .card-head { margin-bottom: 0; }
+#matrixCard.expanded .matrix-scroll { flex: 1; max-height: none; min-height: 0; }
+
+/* ── 對獎 ── */
+.check-range { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-bottom: .75rem; }
+.check-range label { font-size: .875rem; color: var(--ink-2); min-width: 0; }
+.check-range select { display: block; width: 100%; color: var(--ink); }
+/* 桌機：清單填滿號碼盤旁的剩餘高度，不撐高版面 */
+.check-scroll { position: relative; flex: 1; min-height: 12rem; }
+select { height: 2.5rem; padding: 0 .5rem; border: 1px solid var(--line); border-radius: 6px; background: var(--card); }
+.check-summary { font-weight: 600; margin-bottom: .5rem; }
+.check-list { position: absolute; inset: 0; overflow-y: auto; }
+.check-list li { display: grid; grid-template-columns: 2.75rem 1fr; align-items: center; gap: .375rem .5rem; padding-block: .5rem; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+
+.check-list li > :last-child { grid-column: 2; }
+.check-list li:first-child { border-top: 0; }
+
+.site-footer { padding-block: .5rem 2.5rem; font-size: .875rem; color: var(--ink-2); }
+
+@media (max-width: 900px) {
+    .board-layout, .pick-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .pick-grid { gap: 1.25rem; }
+    .rank-grid { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+    .check-list { position: static; max-height: 20rem; }
+    .check-scroll { min-height: 0; }
+    .jump { margin-left: 0; }
+    .balls { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+    .wrap { width: calc(100% - 1.5rem); }
+    .card { padding: 1rem .75rem; }
+    .date-nav { width: 100%; }
+    .date-nav input { flex: 1; min-width: 0; }
+    .balls { gap: .3125rem; }
+    .balls .ball { font-size: 1rem; }
+    .balls .ball.super { border-width: 3px; }
+    .segmented { width: 100%; }
+    .segmented label { flex: 1; }
+    .scope .note { display: none; }
+    .jump { width: 100%; justify-content: space-between; gap: .5rem; }
+    [id="play"], .card { scroll-margin-top: 6.5rem; }
+    .latest h2 { font-size: 1.125rem; }
+    .latest h2 span { display: block; }
+    .segmented legend { position: absolute; clip-path: inset(50%); }
+    .segmented span { padding-inline: 0; text-align: center; font-size: .875rem; }
+    .board { gap: 3px; }
+    .board button { min-height: 2.75rem; border-radius: 4px; }
+    .board button b { font-size: 1rem; }
+    .groups li { grid-template-columns: 1fr auto; gap: .5rem 1rem; }
+    .groups li > :first-child { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+}
