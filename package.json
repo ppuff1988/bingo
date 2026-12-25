@@ -1,10 +1,16 @@
 {
   "name": "bingo-analyzer",
-  "version": "1.0.0",
+  "version": "2.0.0",
+  "private": true,
   "description": "台灣彩券賓果賓果分析工具（含檔案快取代理）",
+  "type": "module",
   "main": "server.js",
+  "engines": {
+    "node": ">=26"
+  },
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "test": "node --test"
   }
 }
